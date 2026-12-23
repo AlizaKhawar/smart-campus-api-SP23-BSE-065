@@ -9,6 +9,14 @@ const router = express.Router();
 
 router.use(authenticate);
 
+// Rejects ids that are not valid MongoDB ObjectIds before they reach the database.
+router.param('id', (req, res, next, id) => {
+  if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+    return res.status(400).json({ message: 'Invalid request id' });
+  }
+  return next();
+});
+
 function isOwnerOrAdmin(user, doc) {
   return user.role === 'admin' || String(doc.createdBy) === user.id;
 }
@@ -20,6 +28,9 @@ function validateFields({ category, description, priority }, { partial = false }
   if (!partial || description !== undefined) {
     if (typeof description !== 'string' || description.trim().length < 5) {
       return 'description must be a string of at least 5 characters';
+    }
+    if (description.trim().length > 1000) {
+      return 'description must be at most 1000 characters';
     }
   }
   if (priority !== undefined && !PRIORITIES.includes(priority)) {
