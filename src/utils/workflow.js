@@ -1,6 +1,9 @@
 // Request life cycle: Submitted -> Assigned -> In Progress -> Resolved -> Closed
 const STATUSES = ['Submitted', 'Assigned', 'In Progress', 'Resolved', 'Closed'];
 
+// Open statuses: the request is still being worked on. Finished: Resolved and Closed.
+const OPEN_STATUSES = ['Submitted', 'Assigned', 'In Progress'];
+
 // A request may only move forward by exactly one step.
 function canTransition(from, to) {
   const current = STATUSES.indexOf(from);
@@ -9,4 +12,4 @@ function canTransition(from, to) {
   return next > current;
 }
 
-module.exports = { STATUSES, canTransition };
+module.exports = { STATUSES, OPEN_STATUSES, canTransition };
